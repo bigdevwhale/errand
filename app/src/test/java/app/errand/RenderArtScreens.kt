@@ -1,5 +1,9 @@
 package app.errand
 
+import app.errand.ui.art.DepotLook
+import app.errand.ui.art.DepotScene
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -103,6 +107,14 @@ abstract class ScreensBase {
     @Test fun slip() = home().let { h -> shot("4-slip", h) { hh, go -> SlipScreen(hh.done.first().id, false, hh, go) } }
     @Test fun archive() = home().let { shot("5-archive", it) { h, go -> ArchiveScreen(h, go) } }
     @Test fun notebook() = home().let { shot("6-notebook", it) { h, go -> NotebookScreen(h, go) } }
+    /** #9: the bare office with only small decor bought – each piece shows (the mailbox as a preview). */
+    @Test fun decor() = home().let { shot("7-decor", it) { _, _ ->
+        androidx.compose.foundation.layout.Column {
+            for (look in listOf(DepotLook(setOf(Upgrade.FLAG, Upgrade.FLOWERS), 11, 20, "ПОСЫЛЬНЫЙ", preview = Upgrade.MAILBOX),
+                DepotLook(setOf(Upgrade.LAMP, Upgrade.CLOCK, Upgrade.MAILBOX), 21, 40, "ПОСЫЛЬНЫЙ")))
+                DepotScene(look, Modifier.fillMaxWidth().aspectRatio(360f / 220f))
+        }
+    } }
     @Test fun depot() = home(hour = 19).let { shot("7-depot", it) { h, go -> DepotScreen(h, go, startPreview = Upgrade.SCOOTER) } }
     @Test fun file() = home().let { shot("8-file", it) { h, go -> FileScreen(h, go) } }
     @Test fun officeOut() = home(onRun = true, hour = 11).let { shot("1-office-out", it) { h, go -> OfficeScreen(h, go) } }

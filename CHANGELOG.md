@@ -6,6 +6,15 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.3.1] - 2026-11-29
+
+### Fixed
+- Small decor bought before the enamel sign now shows on the office: the flag, the window flowers, the mailbox, the lamp and the clock (with its real hands) each stand in their place, by day, evening and night, and a previewed one shows faintly (#9).
+
+<!-- tg
+Купленный декор теперь виден сразу: флажок, цветы на окне, почтовый ящик, фонарь и часы появляются на конторе, даже если вывеска ещё не куплена
+-->
+
 ## [1.3.0] - 2026-11-20
 
 ### Changed

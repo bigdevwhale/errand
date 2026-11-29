@@ -89,6 +89,20 @@ private val rides = mapOf(
     Upgrade.VAN to Ride(R.drawable.depot_van, 58f, 72f),
 )
 
+/**
+ * The small decor, cut from the «sign» painting (tools/decor.py): on the bare office (stage 0) each bought piece is
+ * drawn on its own (#9) – before, none showed until the sign was bought. Left top corner in painting pixels (×3 the plan).
+ */
+private class Decor(val pics: List<Int>, val x: Int, val y: Int)
+
+private val decor = mapOf(
+    Upgrade.FLAG to Decor(listOf(R.drawable.decor_flag_day, R.drawable.decor_flag_eve, R.drawable.decor_flag_night), 138, 40),
+    Upgrade.FLOWERS to Decor(listOf(R.drawable.decor_flowers_day, R.drawable.decor_flowers_eve, R.drawable.decor_flowers_night), 178, 452),
+    Upgrade.MAILBOX to Decor(listOf(R.drawable.decor_mailbox_day, R.drawable.decor_mailbox_eve, R.drawable.decor_mailbox_night), 910, 384),
+    Upgrade.LAMP to Decor(listOf(R.drawable.decor_lamp_day, R.drawable.decor_lamp_eve, R.drawable.decor_lamp_night), 16, 250),
+    Upgrade.CLOCK to Decor(listOf(R.drawable.decor_clock_day, R.drawable.decor_clock_eve, R.drawable.decor_clock_night), 548, 40),
+)
+
 /** The wheels stand on this line. */
 private const val KERB = 205f
 
@@ -109,10 +123,19 @@ fun DepotScene(look: DepotLook, modifier: Modifier = Modifier) {
     val ride = ridden?.let { rides[it] }
     val rideImage = ride?.let { ImageBitmap.imageResource(it.res) }
     val rideAlpha = if (ridden == look.preview) 0.45f else 1f
+    // the bare office: the pieces bought (and the one looked at) drawn one by one; later paintings have them all
+    val pieces = if (now == 0 && next == null) decor.keys.filter { it in look.owned || it == look.preview } else emptyList()
+    val pics = pieces.map { it to ImageBitmap.imageResource(decor.getValue(it).pics[ph]) }
     Canvas(modifier) {
         val k = size.width / W
         painting(back, k, 1f)
         if (ghost != null) painting(ghost, k, 0.5f)
+        pics.forEach { (u, img) ->
+            val d = decor.getValue(u); val s = k / 3f
+            drawImage(img, dstOffset = IntOffset((d.x * s).roundToInt(), (d.y * s).roundToInt()), dstSize = IntSize((img.width * s).roundToInt(), (img.height * s).roundToInt()),
+                alpha = if (u in look.owned) 1f else 0.5f, filterQuality = FilterQuality.High)
+        }
+        if (Upgrade.CLOCK in pieces) withTransform({ scale(k, k, Offset.Zero) }) { clock(plates[1].clock!!, plates[1].clockR, look.hour, look.minute) }
         val plate = plates[next ?: now]
         withTransform({ scale(k, k, Offset.Zero) }) {
             words(tm, look.sign, style.copy(color = if (now == 0 && next == null) cream.copy(alpha = 0.85f) else cream), plate.sign, k)
