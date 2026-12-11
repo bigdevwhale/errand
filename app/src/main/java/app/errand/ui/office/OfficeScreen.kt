@@ -3,6 +3,7 @@ package app.errand.ui.office
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -127,7 +128,8 @@ fun OfficeScreen(home: Home, go: Go) {
 
     Box(Modifier.fillMaxSize().background(S.c.bg)) {
         // imePadding shrinks the scroll area above the keyboard, so the add-a-line field scrolls into view.
-        Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().imePadding().navigationBarsPadding()) {
+          Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Box {
                 DepotScene(
                     DepotLook(home.owned, t.hour, t.minute, stringResource(R.string.sign), out = home.open != null),
@@ -176,8 +178,6 @@ fun OfficeScreen(home: Home, go: Go) {
                             modifier = Modifier.clickable(onClick = go::run).padding(start = 30.dp, top = 4.dp, bottom = 4.dp),
                         )
                         AddField(stringResource(R.string.run_add_line))
-                        Spacer(Modifier.height(12.dp))
-                        PrimaryButton(stringResource(R.string.continue_run), go::run, Modifier.fillMaxWidth())
                     }
                 } else {
                     PaperCard(ruled = 0.dp) {
@@ -198,36 +198,34 @@ fun OfficeScreen(home: Home, go: Go) {
                             modifier = Modifier.clickable(onClick = go::waybill).padding(start = 30.dp, top = 4.dp, bottom = 4.dp),
                         )
                         AddField(stringResource(R.string.add_line))
-                        Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SoftButton(stringResource(R.string.open_waybill), go::waybill, Modifier.weight(1f))
-                            PrimaryButton(stringResource(R.string.accept), { accept = true }, Modifier.weight(1f), enabled = home.pending.isNotEmpty())
-                        }
+                        if (text.isBlank()) Often(home)
                     }
                 }
 
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Tile(Icons.Rounded.Inventory2, stringResource(R.string.archive), last(home, c), Modifier.weight(1f), go::archive)
-                    Tile(Icons.AutoMirrored.Rounded.MenuBook, stringResource(R.string.notebook), stringResource(R.string.notebook_sub, home.notebook.size), Modifier.weight(1f), go::notebook)
+                // The office's other rooms, in one row.
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Tile(Icons.Rounded.Inventory2, stringResource(R.string.archive), Modifier.weight(1f), go::archive)
+                    Tile(Icons.AutoMirrored.Rounded.MenuBook, stringResource(R.string.notebook), Modifier.weight(1f), go::notebook)
+                    Tile(Icons.Rounded.Storefront, stringResource(R.string.depot), Modifier.weight(1f), go::depot)
+                    Tile(Icons.Rounded.Badge, stringResource(R.string.file), Modifier.weight(1f), go::file)
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Tile(Icons.Rounded.Storefront, stringResource(R.string.depot), stringResource(R.string.depot_sub, home.owned.size), Modifier.weight(1f), go::depot)
-                    Tile(Icons.Rounded.Badge, stringResource(R.string.file), stringResource(R.string.file_sub, home.badges.size), Modifier.weight(1f), go::file)
+                Spacer(Modifier.height(12.dp))
+            }
+          }
+            // The run's buttons stay in reach, however long the waybill (hidden while typing).
+            if (!ime) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (home.open != null) PrimaryButton(stringResource(R.string.continue_run), go::run, Modifier.weight(1f))
+                else {
+                    SoftButton(stringResource(R.string.open_waybill), go::waybill, Modifier.weight(1f))
+                    PrimaryButton(stringResource(R.string.accept), { accept = true }, Modifier.weight(1f), enabled = home.pending.isNotEmpty())
                 }
-                Spacer(Modifier.height(24.dp))
             }
         }
         Sheet(accept, { accept = false }) { AcceptSheet(home, go) { accept = false } }
         val edited = home.item(editing)
         Sheet(edited != null, { editing = 0 }) { if (edited != null) ItemSheet(edited, home) { editing = 0 } }
     }
-}
-
-private fun last(home: Home, c: android.content.Context): String {
-    val r = home.done.firstOrNull() ?: return c.getString(R.string.archive_empty)
-    return c.getString(R.string.archive_last, r.number, T.ago(c, r.endedAt))
 }
 
 /** The coins in the till, a brass token beside them. */
@@ -256,13 +254,31 @@ fun Token(size: androidx.compose.ui.unit.Dp) {
 }
 
 @Composable
-private fun Tile(icon: ImageVector, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
+private fun Tile(icon: ImageVector, title: String, modifier: Modifier, onClick: () -> Unit) {
     Column(
-        modifier.clip(S.RMd).background(S.c.paper).border(1.dp, S.c.line, S.RMd).clickable(onClick = onClick).padding(14.dp),
+        modifier.clip(S.RMd).background(S.c.paper).border(1.dp, S.c.line, S.RMd).clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, null, Modifier.size(24.dp), tint = S.c.enamel)
-        Spacer(Modifier.height(8.dp))
-        Text(title, style = SType.Strong, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(sub, style = SType.Muted.copy(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(icon, null, Modifier.size(22.dp), tint = S.c.enamel)
+        Spacer(Modifier.height(4.dp))
+        Text(title, style = SType.Small.copy(color = S.c.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** What's brought home again and again: one tap puts it on the waybill, as much as last time. */
+@Composable
+fun Often(home: Home, clientId: Long? = null) {
+    if (home.often.isEmpty()) return
+    val c = ctx()
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.often), style = SType.Small)
+        home.often.forEach { it ->
+            app.errand.ui.components.Chip(it.name, false) {
+                c.container.write { office.order(it.name, it.qty, clientId ?: home.me?.id ?: office.me(c.getString(R.string.me))) }
+            }
+        }
     }
 }

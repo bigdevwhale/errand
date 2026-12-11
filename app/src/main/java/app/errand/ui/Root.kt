@@ -101,6 +101,9 @@ class Home(
     fun taken(run: Run) = items.filter { it.runId == run.id && it.lineOf == Line.TAKEN }.sortedBy { it.takenAt }
 
     val notebook = Notebook.rows(prices)
+    /** What's brought home again and again and isn't on the waybill now: one tap to order it. */
+    val often: List<Item> = items.filter { it.lineOf == Line.TAKEN && !it.offList }.groupBy { it.key }.filter { it.value.size >= 2 && pending.none { p -> p.key == it.key } }
+        .entries.sortedByDescending { it.value.size }.take(6).map { e -> e.value.maxBy { it.takenAt } }
     val months = Archive.months(runs, items)
 }
 

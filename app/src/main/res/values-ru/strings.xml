@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Посыльный</string>
-    <string name="tagline">Каждый поход в магазин — рейс.</string>
+    <string name="tagline">Каждый поход в магазин – рейс.</string>
     <string name="share_label">Внести в накладную</string>
     <string name="sign">Посыльный</string>
     <string name="back">Назад</string>
@@ -20,21 +20,21 @@
     <string name="g">г</string>
     <string name="me">Я</string>
     <string name="courier">курьер</string>
-    <string name="welcome_text">Вы держите маленькую курьерскую контору, и единственный курьер в ней — вы. Домашние оставляют заказы, вы берёте накладную в рейс, проходите магазин в том порядке, в каком лежит товар, и доставляете всё домой. За каждый рейс контора платит латунными жетонами: велосипед у дверей, вывеска над ними, однажды и фургон. Без аккаунта, без интернета, без рекламы.</string>
+    <string name="welcome_text">Вы держите маленькую курьерскую контору, и единственный курьер в ней – вы. Домашние оставляют заказы, вы берёте накладную в рейс, проходите магазин в том порядке, в каком лежит товар, и доставляете всё домой. За каждый рейс контора платит латунными жетонами: велосипед у дверей, вывеска над ними, однажды и фургон. Без аккаунта, без интернета, без рекламы.</string>
     <string name="how_it_works">Как это устроено</string>
     <string name="open_office">Открыть контору</string>
     <string name="setup_title">Перед первым рейсом</string>
     <string name="setup_name">Кто курьер? Ваше имя впишут в личное дело и в ваши собственные заказы.</string>
     <string name="your_name">Ваше имя</string>
-    <string name="setup_currency">Цены и чеки — в валюте:</string>
+    <string name="setup_currency">Цены и чеки – в валюте:</string>
     <string name="setup_carry">Сколько вы спокойно носите пешком? Если накладная тяжелее, будет предупреждение.</string>
     <string name="setup_later">Всё это можно поменять в настройках.</string>
     <string name="g1_title">Накладная</string>
-    <string name="g1_text">Всё, что нужно дому, вносится в накладную, и у каждой строки есть заказчик. Список из мессенджера можно отправить в «Посыльного», и он сам разложится по строкам. Строка с «!» — молния: если доставить её в течение часа, будет надбавка.</string>
+    <string name="g1_text">Всё, что нужно дому, вносится в накладную, и у каждой строки есть заказчик. Список из мессенджера можно отправить в «Посыльного», и он сам разложится по строкам. Строка с «!» – молния: если доставить её в течение часа, будет надбавка.</string>
     <string name="g2_title">Рейс</string>
     <string name="g2_text">Как только вы вышли за дверь, накладная выстраивается по полкам магазина. Каждый магазин запоминает свой порядок по тому, как вы отмечаете товары, а холодное идёт в термобокс последним. Авоська наполняется и показывает, сколько уже несёте. Нет на полке? Отметьте, и строка без пометки переедет в следующий рейс.</string>
     <string name="g3_title">Доставлено</string>
-    <string name="g3_text">Дома впишите сумму чека и погоду и сдайте накладную. В расчётном листке учтено всё: каждая строка, каждый килограмм, молнии вовремя, рейс без недовоза, рейс в пределах подотчётных, дождь и снег. Первая покупка не по накладной — ваш гостинец, за следующие удерживают из жалованья.</string>
+    <string name="g3_text">Дома впишите сумму чека и погоду и сдайте накладную. В расчётном листке учтено всё: каждая строка, каждый килограмм, молнии вовремя, рейс без недовоза, рейс в пределах подотчётных, дождь и снег. Первая покупка не по накладной – ваш гостинец, за следующие удерживают из жалованья.</string>
     <string name="g4_title">Депо</string>
     <string name="g4_text">Жетоны тратятся на контору: цветы на окне, эмалевая вывеска, часы, фонарь, а у дверей велосипед, грузовой трицикл, мотороллер и фургон. Звания открывают покупки покрупнее, от посыльного до директора.</string>
     <string name="g5_title">Личное дело и тетрадь</string>
@@ -72,7 +72,7 @@
     <string name="line_rush">Молния</string>
     <string name="no_rush">Не срочно</string>
     <string name="rush_by">до %1$s</string>
-    <string name="rush_late">молния, опоздал</string>
+    <string name="rush_late">молния просрочена</string>
     <string name="not_delivered">недовоз</string>
     <string name="not_delivered_short">−%1$d</string>
     <string name="carried_over">перенос</string>
@@ -84,7 +84,7 @@
     <string name="accept_title">Накладная №%1$d: в путь</string>
     <string name="budget">Подотчётные</string>
     <string name="budget_hint">Бюджет, по желанию</string>
-    <string name="budget_sub">Уложиться в него — надбавка, перерасход просто отмечается.</string>
+    <string name="budget_sub">Уложиться в него – надбавка, перерасход просто отмечается.</string>
     <string name="shops_today">Магазины по пути</string>
     <string name="new_shop">Новый магазин</string>
     <string name="shop_name">Название магазина</string>
@@ -123,7 +123,7 @@
     <string name="price_last">В прошлый раз %1$s, %2$s</string>
     <string name="put_back">Вернуть на полку</string>
     <string name="unordered_title">Взято не по накладной</string>
-    <string name="unordered_first">Первое за рейс — гостинец курьеру, из жалованья ничего не удержат.</string>
+    <string name="unordered_first">Первое за рейс – гостинец курьеру, из жалованья ничего не удержат.</string>
     <string name="unordered_more">Гостинец уже в авоське: за это удержат %1$d жетона.</string>
     <string name="into_bag">В авоську</string>
     <string name="deliver_title">Сдать накладную №%1$d</string>
@@ -220,7 +220,7 @@
     <string name="language">Язык</string>
     <string name="lang_system">Системный</string>
     <string name="about">О приложении</string>
-    <string name="about_text">«Посыльный» — часть Stillcraft: маленьких спокойных приложений без аккаунтов, рекламы и интернета. Всё хранится только на этом телефоне.</string>
+    <string name="about_text">«Посыльный» – часть Stillcraft: маленьких спокойных приложений без аккаунтов, рекламы и интернета. Всё хранится только на этом телефоне.</string>
     <string name="version">Версия %1$s</string>
     <string name="on_the_way">В пути</string>
     <string name="out_for">В пути %1$s</string>
@@ -348,4 +348,23 @@
     <string name="handed_now">Сейчас</string>
     <string name="handed_start_day">В день выхода, %1$s</string>
     <string name="handed_other">Другой день…</string>
+    <string name="pay_route">По маршруту, без петель</string>
+    <string name="pay_record">Рекорд темпа в магазине</string>
+    <string name="b_route">Штурман</string>
+    <string name="b_route_sub">Пять рейсов по маршруту, без петель.</string>
+    <string name="b_record">Рекордсмен</string>
+    <string name="b_record_sub">Побит рекорд темпа в магазине.</string>
+    <string name="run_earned">К выплате пока</string>
+    <string name="run_streak">По маршруту ×%1$d</string>
+    <string name="run_off_route">Петля назад – маршрут запомнит</string>
+    <string name="run_pace">Темп %1$s на строку</string>
+    <string name="run_pace_best">рекорд %1$s</string>
+    <string name="run_pace_first">первый замер темпа</string>
+    <string name="run_taken">В авоське: %1$s</string>
+    <string name="run_untake">Вернуть</string>
+    <string name="often">Часто берёте:</string>
+    <string name="line_deleted">Вычеркнуто: %1$s</string>
+    <string name="undo">Вернуть</string>
+    <string name="run_route_hint">Идите по списку: магазин без петель – +%1$d</string>
+    <string name="lines_swipe_hint">Нажмите на строку, чтобы исправить её; смахните в сторону, чтобы вычеркнуть.</string>
 </resources>

@@ -342,4 +342,23 @@
     <string name="handed_now">Now</string>
     <string name="handed_start_day">On the day out, %1$s</string>
     <string name="handed_other">Another day…</string>
+    <string name="pay_route">Along the route, no doubling back</string>
+    <string name="pay_record">A shop pace record</string>
+    <string name="b_route">Navigator</string>
+    <string name="b_route_sub">Five runs along the route, no doubling back.</string>
+    <string name="b_record">Record breaker</string>
+    <string name="b_record_sub">A shop\'s best pace beaten.</string>
+    <string name="run_earned">Pay so far</string>
+    <string name="run_streak">On route ×%1$d</string>
+    <string name="run_off_route">Doubled back – the route will learn</string>
+    <string name="run_pace">Pace %1$s a line</string>
+    <string name="run_pace_best">record %1$s</string>
+    <string name="run_pace_first">first pace taken</string>
+    <string name="run_taken">In the bag: %1$s</string>
+    <string name="run_untake">Undo</string>
+    <string name="often">You often get:</string>
+    <string name="line_deleted">Struck out: %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="run_route_hint">Follow the list: a shop with no doubling back – +%1$d</string>
+    <string name="lines_swipe_hint">Tap a line to fix it; swipe it aside to strike it out.</string>
 </resources>

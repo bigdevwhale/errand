@@ -122,6 +122,9 @@ data class Run(
     /** Lines due on this run that stayed on the shelf, counted at delivery. */
     val missed: Int = 0,
     val out: Int = 0,
+    /** Shops walked along their route, and shops whose best pace fell – fixed at the door. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val route: Int = 0,
+    @androidx.room.ColumnInfo(defaultValue = "0") val record: Int = 0,
 ) {
     val legOf: Leg get() = Leg.of(leg)
     val weatherOf: Weather get() = Weather.of(weather)
@@ -217,6 +220,9 @@ interface ErrandDao {
     @Query("SELECT * FROM aisles")
     fun observeAisles(): Flow<List<Aisle>>
 
+    @Query("SELECT * FROM aisles")
+    suspend fun allAisles(): List<Aisle>
+
     @Query("SELECT * FROM aisles WHERE shopId = :shopId")
     suspend fun aisles(shopId: Long): List<Aisle>
 
@@ -245,12 +251,20 @@ interface ErrandDao {
     suspend fun forgetShop(shopId: Long)
 }
 
-@Database(entities = [Client::class, Shop::class, Item::class, Run::class, Aisle::class, Price::class], version = 1, exportSchema = true)
+@Database(entities = [Client::class, Shop::class, Item::class, Run::class, Aisle::class, Price::class], version = 2, exportSchema = true)
 abstract class ErrandDatabase : RoomDatabase() {
     abstract fun dao(): ErrandDao
 
     companion object {
         fun create(context: Context): ErrandDatabase =
-            Room.databaseBuilder(context.applicationContext, ErrandDatabase::class.java, "errand.db").build()
+            Room.databaseBuilder(context.applicationContext, ErrandDatabase::class.java, "errand.db").addMigrations(M1_2).build()
+
+        /** 2: the route and the shop record on a run. */
+        val M1_2 = object : androidx.room.migration.Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `runs` ADD COLUMN `route` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `runs` ADD COLUMN `record` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
     }
 }

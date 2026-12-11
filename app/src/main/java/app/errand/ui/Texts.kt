@@ -85,6 +85,9 @@ object T {
         },
     )
 
+    /** A pace per line, «1:05». */
+    fun pace(ms: Long): String { val s = (ms / 1000).coerceAtLeast(0); return "%d:%02d".format(s / 60, s % 60) }
+
     fun pay(c: Context, l: PayLine): String = when (l.kind) {
         PayKind.LINES -> c.getString(R.string.pay_lines, l.n)
         PayKind.WEIGHT -> c.getString(R.string.pay_weight, l.n)
@@ -94,6 +97,8 @@ object T {
         PayKind.UNORDERED -> c.getString(R.string.pay_unordered, l.n)
         PayKind.WEATHER -> c.getString(R.string.pay_weather, l.n)
         PayKind.BIG -> c.getString(R.string.pay_big)
+        PayKind.ROUTE -> c.getString(R.string.pay_route) + if (l.n > 1) " ×${l.n}" else ""
+        PayKind.RECORD -> c.getString(R.string.pay_record) + if (l.n > 1) " ×${l.n}" else ""
     }
 
     fun rank(c: Context, r: Rank): String = c.getString(
@@ -140,6 +145,8 @@ object T {
         Badge.HOUSEHOLD -> R.string.b_household to R.string.b_household_sub
         Badge.MERCHANDISER -> R.string.b_merch to R.string.b_merch_sub
         Badge.FLEET -> R.string.b_fleet to R.string.b_fleet_sub
+        Badge.ROUTE -> R.string.b_route to R.string.b_route_sub
+        Badge.RECORD -> R.string.b_record to R.string.b_record_sub
     }.let { (a, b) -> c.getString(a) to c.getString(b) }
 
     fun shelf(c: Context, s: Shelf): String = c.getString(

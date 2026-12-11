@@ -20,6 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FitnessCenter
@@ -138,6 +140,8 @@ private fun icon(b: Badge): ImageVector = when (b) {
     Badge.HOUSEHOLD -> Icons.Rounded.Groups
     Badge.MERCHANDISER -> Icons.AutoMirrored.Rounded.MenuBook
     Badge.FLEET -> Icons.Rounded.LocalShipping
+    Badge.ROUTE -> Icons.Rounded.Route
+    Badge.RECORD -> Icons.Rounded.Timer
 }
 
 /** A round violet stamp with the badge's sign; a dashed empty ring until it's earned. */

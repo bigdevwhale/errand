@@ -38,6 +38,12 @@ enum class PayKind {
 
     /** A big run: many lines or several shops. */
     BIG,
+
+    /** A shop walked along its route, never back to a shelf already passed. */
+    ROUTE,
+
+    /** The shop's best pace beaten. */
+    RECORD,
 }
 
 data class Payslip(val lines: List<PayLine>) {
@@ -56,6 +62,8 @@ object Rules {
     const val BUDGET = 10
     const val BUDGET_SAVED = 20
     const val UNORDERED = 3
+    const val ROUTE = 10
+    const val RECORD = 15
 
     /** A run with this many lines, or more than one shop, is a big one. */
     const val BIG_LINES = 15
@@ -100,6 +108,8 @@ object Rules {
         if (extra > 0) lines += PayLine(PayKind.UNORDERED, -extra * UNORDERED, extra)
         val base = lines.sumOf { it.coins }.coerceAtLeast(0)
         if (weather.bonus > 0 && base > 0) lines += PayLine(PayKind.WEATHER, (base * weather.bonus / 100.0).roundToInt(), weather.bonus)
+        if (run.route > 0 && base > 0) lines += PayLine(PayKind.ROUTE, run.route * ROUTE, run.route)
+        if (run.record > 0 && base > 0) lines += PayLine(PayKind.RECORD, run.record * RECORD, run.record)
         if (big(run, taken) && base > 0) lines += PayLine(PayKind.BIG, (base * 0.5).roundToInt(), 50)
         return Payslip(lines)
     }
@@ -151,6 +161,58 @@ object Route {
     }
 }
 
+/**
+ * How the walk through a shop goes: the picks kept to the route (never back to a shelf already passed, the cold box
+ * last), and the pace – minutes per line from the first pick to the last. Both are worked out at the door and fixed
+ * on the run, as the shop learns its shelves anew right after.
+ */
+object Walk {
+    /** This many ordered lines in a shop, at least, for the route and the pace to count. */
+    const val MIN = 4
+
+    private fun key(item: Item, aisles: Map<String, Aisle>, coldLast: Boolean) = Route.pos(item, aisles) + if (coldLast && item.cold) 2f else 0f
+
+    /** The ordered lines taken in [shopId], in the order they were taken. */
+    fun picks(shopId: Long, taken: List<Item>) = taken.filter { it.takenShop == shopId && !it.offList && it.takenAt > 0 }.sortedBy { it.takenAt }
+
+    /** How many of the last picks run along the route; 1 just after a step back. */
+    fun streak(picks: List<Item>, aisles: List<Aisle>, coldLast: Boolean): Int {
+        if (picks.isEmpty()) return 0
+        val map = aisles.associateBy { it.key }
+        var n = 1
+        for (i in picks.size - 1 downTo 1) {
+            if (key(picks[i], map, coldLast) + 0.001f >= key(picks[i - 1], map, coldLast)) n++ else break
+        }
+        return n
+    }
+
+    fun onRoute(picks: List<Item>, aisles: List<Aisle>, coldLast: Boolean) = picks.size >= MIN && streak(picks, aisles, coldLast) == picks.size
+
+    /** Milliseconds per line, first pick to last; null under [MIN] lines. */
+    fun pace(picks: List<Item>): Long? = if (picks.size < MIN) null else (picks.last().takenAt - picks.first().takenAt) / (picks.size - 1)
+
+    /** The shop's best pace on delivered runs before [beforeRun]. */
+    fun best(shopId: Long, items: List<Item>, done: List<Run>, beforeRun: Long = 0): Long? {
+        val ids = done.filter { it.id != beforeRun && it.legOf == Leg.DONE }.map { it.id }.toSet()
+        return items.filter { it.lineOf == Line.TAKEN && it.runId in ids && it.takenShop == shopId }.groupBy { it.runId }
+            .mapNotNull { (_, l) -> pace(picks(shopId, l)) }.filter { it > 0 }.minOrNull()
+    }
+
+    /** At the door: shops walked on route, and shops whose record fell. */
+    fun score(run: Run, taken: List<Item>, items: List<Item>, runs: List<Run>, aisles: List<Aisle>, coldLast: Boolean): Pair<Int, Int> {
+        var route = 0; var record = 0
+        val done = Rules.done(runs)
+        taken.map { it.takenShop }.distinct().filter { it != 0L }.forEach { shop ->
+            val p = picks(shop, taken)
+            if (onRoute(p, aisles.filter { it.shopId == shop }, coldLast)) route++
+            val pace = pace(p)
+            val best = best(shop, items, done, run.id)
+            if (pace != null && pace > 0 && best != null && pace < best) record++
+        }
+        return route to record
+    }
+}
+
 /** The courier's rank, earned by delivered runs. */
 enum class Rank(val runs: Int) {
     ERRAND(0), COURIER(5), SENIOR(15), FORWARDER(40), CHIEF_FORWARDER(80), BRANCH(150), DIRECTOR(300);
@@ -189,7 +251,7 @@ enum class Upgrade(val cost: Int, val fleet: Boolean = false, val needs: Rank = 
 
 /** The badges in the personnel file. */
 enum class Badge {
-    FIRST_RUN, TEN_RUNS, FIFTY_RUNS, HUNDRED_RUNS, CLEAN_FIVE, STORM, RUSH, HEAVY, THRIFTY, BIG, HOLIDAY, HOUSEHOLD, MERCHANDISER, FLEET;
+    FIRST_RUN, TEN_RUNS, FIFTY_RUNS, HUNDRED_RUNS, CLEAN_FIVE, STORM, RUSH, HEAVY, THRIFTY, BIG, HOLIDAY, HOUSEHOLD, MERCHANDISER, FLEET, ROUTE, RECORD;
 }
 
 data class Stats(
@@ -243,6 +305,8 @@ object Badges {
         if (done.any { r -> byRun[r.id].orEmpty().filter { !it.offList }.map { it.clientId }.distinct().size >= 3 }) out += Badge.HOUSEHOLD
         if (prices >= 50) out += Badge.MERCHANDISER
         if (Upgrade.VAN in owned) out += Badge.FLEET
+        if (done.count { it.route > 0 } >= 5) out += Badge.ROUTE
+        if (done.any { it.record > 0 }) out += Badge.RECORD
         return out
     }
 }

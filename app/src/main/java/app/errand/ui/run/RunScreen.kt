@@ -67,6 +67,10 @@ import app.errand.data.Weather
 import app.errand.domain.Qty
 import app.errand.domain.Rules
 import app.errand.domain.Shelf
+import app.errand.domain.Walk
+import app.errand.ui.components.Stamp
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.alpha
 import app.errand.ui.Go
 import app.errand.ui.Home
 import app.errand.ui.T
@@ -129,6 +133,19 @@ fun RunScreen(home: Home, go: Go, startShop: Long? = null, startDeliver: Boolean
     val bag = home.bag
     val load = Rules.grams(bag) / (home.settings.carryKg * 1000f)
     val noted = bag.sumOf { it.price }
+    // The run as a game: the pay so far, the picks along the route, the pace against the shop's record.
+    val coldLast = home.settings.coldLast
+    val picks = Walk.picks(shop, bag)
+    val streak = Walk.streak(picks, home.aisles.filter { it.shopId == shop }, coldLast)
+    val pace = if (picks.size >= 2) (picks.last().takenAt - picks.first().takenAt) / (picks.size - 1) else null
+    val best = remember(shop, home.done.size) { if (shop == 0L) null else Walk.best(shop, home.items, home.done) }
+    val live = remember(bag, home.due, noted) {
+        val (route, record) = Walk.score(run, bag, home.items, home.runs, home.aisles, coldLast)
+        Rules.pay(run.copy(route = route, record = record), bag, home.due.count { it.outOn != run.id }, System.currentTimeMillis(), Weather.FAIR, noted).total
+    }
+    var undo by remember { mutableStateOf(false) }
+    // The moment to undo starts once the price sheet, if any, is closed.
+    LaunchedEffect(lastTaken, pricing == 0L) { if (lastTaken != 0L && pricing == 0L) { undo = true; kotlinx.coroutines.delay(6000); undo = false } }
 
     Box(Modifier.fillMaxSize().background(S.c.bg)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -143,7 +160,9 @@ fun RunScreen(home: Home, go: Go, startShop: Long? = null, startDeliver: Boolean
 
             // The bag and the money.
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                StringBag(bag.map { Shelf.of(it.shelf) }, load, Modifier.size(78.dp, 96.dp))
+                val jolt = remember { Animatable(1f) }
+                LaunchedEffect(bag.size) { if (bag.isNotEmpty() && !Art.still) { jolt.snapTo(1.12f); jolt.animateTo(1f, tween(260)) } }
+                StringBag(bag.map { Shelf.of(it.shelf) }, load, Modifier.size(78.dp, 96.dp).scale(jolt.value))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.bag_weight, weight(Rules.grams(bag), home.ru), home.settings.carryKg), style = SType.Strong.copy(color = if (load > 1f) S.c.stamp else S.c.ink))
@@ -153,6 +172,23 @@ fun RunScreen(home: Home, go: Go, startShop: Long? = null, startDeliver: Boolean
                         style = SType.Muted.copy(color = if (noted > run.budget) S.c.stamp else S.c.muted),
                     ) else if (noted > 0) Text(stringResource(R.string.noted, home.money(noted)), style = SType.Muted)
                     if (load > 1f) Text(stringResource(R.string.bag_heavy), style = SType.Small.copy(color = S.c.stamp))
+                }
+                Earned(live)
+            }
+            // Along the route, and the pace against the shop's record.
+            // Always there in a shop, so the list never jumps under the finger.
+            if (shop != 0L) Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (streak >= 2) Stamp(stringResource(R.string.run_streak, streak), S.c.enamel, angle = -4f, size = 13.sp)
+                else if (picks.size >= 2) Text(stringResource(R.string.run_off_route), style = SType.Small.copy(color = S.c.muted))
+                else Text(stringResource(R.string.run_route_hint, Rules.ROUTE), style = SType.Small.copy(color = S.c.muted), modifier = Modifier.weight(1f, fill = false))
+                Spacer(Modifier.weight(1f))
+                Column(horizontalAlignment = Alignment.End) {
+                    if (pace != null) Text(stringResource(R.string.run_pace, T.pace(pace)), style = SType.TypedSmall.copy(color = if (best != null && pace < best) S.c.enamel else S.c.ink))
+                    if (best != null) Text(stringResource(R.string.run_pace_best, T.pace(best)), style = SType.Small)
+                    else if (pace != null) Text(stringResource(R.string.run_pace_first), style = SType.Small)
                 }
             }
 
@@ -217,6 +253,20 @@ fun RunScreen(home: Home, go: Go, startShop: Long? = null, startDeliver: Boolean
                 }
             }
 
+            // Just taken: a moment to put it back, if the finger slipped.
+            val just = home.item(lastTaken)
+            androidx.compose.animation.AnimatedVisibility(undo && just != null && just.runId == run.id && just.lineOf == app.errand.data.Line.TAKEN) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 8.dp).clip(S.RMd).background(S.c.ink).padding(start = 14.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.run_taken, just?.name.orEmpty()), style = SType.Muted.copy(color = S.c.paper), maxLines = 1, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.TextButton(onClick = {
+                        undo = false
+                        just?.let { container.write { office.putBack(it) } }
+                    }) { Text(stringResource(R.string.run_untake), style = SType.Strong.copy(color = S.c.brass)) }
+                }
+            }
             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SoftButton(stringResource(R.string.unordered), { unordered = true }, Modifier.weight(0.9f), icon = Icons.Rounded.Add)
                 PrimaryButton(stringResource(R.string.home_deliver), { deliver = true }, Modifier.weight(1.1f), enabled = bag.isNotEmpty())
@@ -242,6 +292,33 @@ fun RunScreen(home: Home, go: Go, startShop: Long? = null, startDeliver: Boolean
                 go.office()
             }, Modifier.align(Alignment.CenterHorizontally), color = S.c.stamp)
         }
+    }
+}
+
+/** The pay so far, in brass tokens; each rise pops up as «+N». */
+@Composable
+private fun Earned(n: Int) {
+    val shown by androidx.compose.animation.core.animateIntAsState(n, tween(if (Art.still) 0 else 500), label = "earned")
+    var prev by remember { mutableStateOf(n) }
+    val pop = remember { Animatable(0f) }
+    var gain by remember { mutableStateOf(0) }
+    LaunchedEffect(n) {
+        if (n > prev && !Art.still) { gain = n - prev; pop.snapTo(1f); pop.animateTo(0f, tween(1100)) }
+        prev = n
+    }
+    Box(contentAlignment = Alignment.TopEnd) {
+        Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(top = 14.dp)) {
+            Text(stringResource(R.string.run_earned), style = SType.Small)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                app.errand.ui.office.Token(18.dp)
+                Spacer(Modifier.width(6.dp))
+                Text(shown.toString(), style = SType.Title.copy(fontSize = 24.sp))
+            }
+        }
+        if (pop.value > 0f) Text(
+            "+$gain", style = SType.Strong.copy(color = S.c.enamel),
+            modifier = Modifier.offset(y = (-14 * (1 - pop.value)).dp).alpha(pop.value),
+        )
     }
 }
 

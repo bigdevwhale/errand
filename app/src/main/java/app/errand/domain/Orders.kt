@@ -15,6 +15,10 @@ object Orders {
     private val rushWord = Regex("(?iu)^\\s*(?:!+|срочно[:!,.]?|urgent[:!,.]?|asap[:!,.]?)\\s*")
     private val bullet = Regex("^\\s*(?:[-–—•*·▪●○◦✓✔☐☑□■]|\\d{1,2}[.)]|\\[[ xх]?])\\s*")
     private val listSplit = Regex("(?<!\\d),|,(?!\\d)|;")
+    // A waybill sent from another phone (#8): its heading, the client after «·», the rush in brackets.
+    private val heading = Regex("(?iu)^\\s*(?:накладная|waybill)\\s*№\\s*\\d+\\s*$")
+    private val forWhom = Regex("\\s+·\\s+[^·]+$")
+    private val rushNote = Regex("(?iu)\\s*\\((?:срочно|rush)\\)\\s*$")
     private val greeting = Regex("(?iu)^(купи(те)?|возьми(те)?|захвати|пожалуйста|please (buy|get)|please|buy|get|can you get|pick up)(?!\\p{L})[:, ]*")
 
     fun parse(text: String, ru: Boolean): List<Order> {
@@ -29,8 +33,10 @@ object Orders {
         return raw.mapNotNull { r ->
             var s = r.trim()
             // "Купи, пожалуйста:" heads the list; it isn't a thing to buy.
-            if (s.endsWith(':')) return@mapNotNull null
+            if (s.endsWith(':') || heading.matches(s)) return@mapNotNull null
             var rush = all
+            s = s.replace(forWhom, "")
+            rushNote.find(s)?.let { rush = true; s = s.removeRange(it.range) }
             rushWord.find(s)?.let { rush = true; s = s.removeRange(it.range) }
             s = s.replace(bullet, "").replace(greeting, "").trim().trimEnd('.', ';', ',', '!')
             if (s.length < 2 || s.length > 80 || s.none { it.isLetter() }) return@mapNotNull null

@@ -6,6 +6,26 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.4.0] - 2026-12-11
+
+### Added
+- **The run as a game:** the pay so far grows beside the string bag, «+N» on each rise. Walking a shop along its route with no doubling back pays +10; beating the shop's pace record pays +15. Two new badges: Navigator and Record breaker.
+- **Undo a pick:** a slipped finger can put the line straight back.
+- **You often get:** what you bring home again and again, one tap onto the waybill.
+- **Swipe to strike out** a waybill line, with a moment to take it back.
+- A waybill sent as text to another phone reads back into Errand line by line (#8).
+
+### Changed
+- The office's buttons stay at the bottom, always in reach; the other rooms sit in one row.
+- Russian texts proofread: a late rush line now says «молния просрочена» (#7).
+
+<!-- tg
+Рейс стал игрой: счётчик жетонов прямо в пути, бонус за маршрут без петель и за рекорд темпа в магазине.
+Промахнулись пальцем – отметку можно вернуть; строку накладной можно смахнуть.
+«Часто берёте»: частые покупки вносятся в накладную одним нажатием.
+Накладную, отправленную текстом, другой «Посыльный» разложит по строкам.
+-->
+
 ## [1.3.1] - 2026-11-29
 
 ### Fixed

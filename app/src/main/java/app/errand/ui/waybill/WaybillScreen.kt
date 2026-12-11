@@ -90,6 +90,9 @@ fun WaybillScreen(home: Home, go: Go, startAccept: Boolean = false) {
     var client by rememberSaveable { mutableLongStateOf(0L) }
     val incoming by container.incoming.collectAsStateWithLifecycle()
     val who = home.clients.firstOrNull { it.id == client } ?: home.me
+    // A line swiped off the waybill, kept a moment for «Вернуть».
+    var struck by remember { mutableStateOf<app.errand.data.Item?>(null) }
+    LaunchedEffect(struck) { if (struck != null) { kotlinx.coroutines.delay(5000); struck = null } }
 
     fun add() {
         val t = text.trim()
@@ -140,15 +143,35 @@ fun WaybillScreen(home: Home, go: Go, startAccept: Boolean = false) {
                     Text(stringResource(R.string.waybill_empty), style = SType.Sub, modifier = Modifier.padding(vertical = 24.dp))
                 }
                 itemsIndexed(home.pending, key = { _, it -> it.id }) { i, item ->
-                    LineRow(i + 1, item, home, onClick = { editing = item.id })
+                    // Swiped either way: struck out, with a moment to take it back.
+                    val swipe = androidx.compose.material3.rememberSwipeToDismissBoxState(confirmValueChange = {
+                        if (it != androidx.compose.material3.SwipeToDismissBoxValue.Settled) { struck = item; container.write { office.delete(item.id) }; true } else false
+                    })
+                    androidx.compose.material3.SwipeToDismissBox(swipe, backgroundContent = {
+                        Box(Modifier.fillMaxSize().background(S.c.stamp.copy(alpha = 0.12f)).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterEnd) {
+                            Text(stringResource(R.string.remove_line), style = SType.Strong.copy(color = S.c.stamp))
+                        }
+                    }) { Box(Modifier.background(S.c.paper)) { LineRow(i + 1, item, home, onClick = { editing = item.id }) } }
                     Box(Modifier.fillMaxWidth().height(1.dp).background(S.c.rule))
                 }
                 if (home.pending.isNotEmpty()) item(key = "edit-hint") {
-                    Text(stringResource(R.string.lines_edit_hint), style = SType.Small, modifier = Modifier.padding(top = 8.dp))
+                    Text(stringResource(R.string.lines_swipe_hint), style = SType.Small, modifier = Modifier.padding(top = 8.dp))
                 }
             }
             // Ordering: who it's for, then the line.
             Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                struck?.let { gone ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(S.RMd).background(S.c.ink).padding(start = 14.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(R.string.line_deleted, gone.name), style = SType.Muted.copy(color = S.c.paper), maxLines = 1, modifier = Modifier.weight(1f))
+                        androidx.compose.material3.TextButton(onClick = { struck = null; container.write { office.restore(gone) } }) {
+                            Text(stringResource(R.string.undo), style = SType.Strong.copy(color = S.c.brass))
+                        }
+                    }
+                }
+                if (suggestions.isEmpty() && text.isBlank()) app.errand.ui.office.Often(home, who?.id)
                 if (suggestions.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     suggestions.forEach { s ->
                         Chip(s.name, false) {

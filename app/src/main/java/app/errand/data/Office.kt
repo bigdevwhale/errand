@@ -44,6 +44,9 @@ class Office(private val db: ErrandDatabase, private val settings: SettingsStore
 
     suspend fun delete(id: Long) = dao.deleteItem(id)
 
+    /** A line struck out by mistake, back as it was. */
+    suspend fun restore(item: Item) { dao.insert(item.copy(id = 0)) }
+
     /** Out of the door: a new waybill number, the money handed out, the shops on the way. */
     suspend fun start(budget: Long, shops: List<Long>, at: Long = System.currentTimeMillis()): Long {
         dao.runs().firstOrNull { it.legOf == Leg.OUT }?.let { return it.id }
@@ -99,7 +102,8 @@ class Office(private val db: ErrandDatabase, private val settings: SettingsStore
             val taken = Rules.taken(run, items)
             val left = Rules.due(run, items)
             val missed = left.count { it.outOn != run.id }
-            val slip = Rules.pay(run, taken, missed, at, weather, spent)
+            val (route, record) = app.errand.domain.Walk.score(run, taken, items, dao.runs(), dao.allAisles(), settings.now().coldLast)
+            val slip = Rules.pay(run.copy(route = route, record = record), taken, missed, at, weather, spent)
             val out = left.size - missed
             // A rush that missed its run is no longer a rush.
             dao.updateItems(left.map { if (it.outOn == run.id) it.copy(carried = it.carried + 1, outOn = 0, rushBy = 0) else it.copy(carried = it.carried + 1, missed = it.missed + 1, rushBy = 0) })
@@ -107,7 +111,7 @@ class Office(private val db: ErrandDatabase, private val settings: SettingsStore
                 val learned = Route.learn(shop, taken, dao.aisles(shop))
                 if (learned.isNotEmpty()) dao.put(learned)
             }
-            val r = run.copy(leg = Leg.DONE.name, endedAt = at, weather = weather.name, spent = spent, pay = slip.total, missed = missed, out = out)
+            val r = run.copy(leg = Leg.DONE.name, endedAt = at, weather = weather.name, spent = spent, pay = slip.total, missed = missed, out = out, route = route, record = record)
             dao.update(r)
             done = r
         }
